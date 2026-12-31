@@ -33,34 +33,29 @@ window.solitudeSound = { plop };
   btn.hidden = false;
 
   const FADE_IN = 3, FADE_OUT = 1.5, LEVEL = 0.7;
-  let ctx, gain, source, buffer, on = false, busy = false, lastDrop = 0;
+  let ctx, gain, source, buffer, on = false, busy = false;
 
   const render = () => {
     btn.textContent = on ? "sound: on" : "sound: off";
     btn.setAttribute("aria-pressed", String(on));
   };
 
-  // Drops follow the ripples: when a ripple starts, sometimes make the matching sound.
-  const DROP_CHANCE = 0.2, MIN_GAP = 2;         // seconds between drops at the very least
-  function onRipple(drop) {
+  // A drop every now and then, at a random moment, place and pitch.
+  const DROP_EVERY = [4, 12];                   // seconds, min and max
+  let dropTimer = 0;
+  function playDrop() {
     if (!on || !ctx || ctx.state !== "running") return;
-    if (ctx.currentTime - lastDrop < MIN_GAP || Math.random() > DROP_CHANCE) return;
-    lastDrop = ctx.currentTime;
-    const css = getComputedStyle(drop);
-    const x = parseFloat(css.getPropertyValue("--x")) || 50;        // percent across the page
-    const size = parseFloat(css.getPropertyValue("--size")) || 36;  // bigger ripple, lower tone
     window.solitudeSound.plop(ctx, gain, {
-      freq: (900 - (size - 26) * 12) * (0.9 + Math.random() * 0.2),
-      pan: Math.max(-0.8, Math.min(0.8, (x - 50) / 50)),
+      freq: 600 + Math.random() * 300,
+      pan: (Math.random() * 2 - 1) * 0.8,
       level: 0.22 + Math.random() * 0.1,
     });
   }
-  document.querySelectorAll(".drop").forEach((drop) => {
-    const first = drop.querySelector("i");      // the first ring marks the moment of the drop
-    if (!first) return;
-    first.addEventListener("animationstart", () => onRipple(drop));
-    first.addEventListener("animationiteration", () => onRipple(drop));
-  });
+  function scheduleDrops() {
+    clearTimeout(dropTimer);
+    dropTimer = setTimeout(() => { playDrop(); if (on) scheduleDrops(); },
+      (DROP_EVERY[0] + Math.random() * (DROP_EVERY[1] - DROP_EVERY[0])) * 1000);
+  }
 
   async function start() {
     if (!ctx) {
@@ -82,9 +77,11 @@ window.solitudeSound = { plop };
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(LEVEL, now + FADE_IN);
     source.start();
+    scheduleDrops();
   }
 
   function stop() {
+    clearTimeout(dropTimer);
     const now = ctx.currentTime, s = source;
     gain.gain.cancelScheduledValues(now);
     gain.gain.setValueAtTime(gain.gain.value, now);
