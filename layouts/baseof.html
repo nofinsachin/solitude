@@ -14,13 +14,8 @@
   <a class="skip" href="#main">Skip to content</a>
   {{ if not .IsHome }}
   <header class="top">
-    <div class="wrap top__in">
+    <div class="top__in">
       <a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
-      <nav aria-label="Primary">
-        <a href="{{ "posts/" | relURL }}">Posts</a>
-        <a href="{{ "about/" | relURL }}">About</a>
-        <a href="{{ "posts/index.xml" | relURL }}">RSS</a>
-      </nav>
     </div>
   </header>
   {{ end }}

@@ -26,14 +26,11 @@ a:hover { color: var(--accent-2); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; background: var(--accent); color: var(--bg); padding: 6px 12px; z-index: 20; border-radius: 4px; }
 
-/* header */
-.top { position: sticky; top: 0; z-index: 10; background: rgba(9, 8, 4, .88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.top__in { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.brand { font-weight: 700; font-size: 17px; color: var(--ink); text-decoration: none; }
-.brand:hover { color: var(--accent); }
-.top nav { display: flex; gap: 24px; }
-.top nav a { color: var(--ink-2); text-decoration: none; font-size: 14px; }
-.top nav a:hover { color: var(--accent); }
+/* header: just the name, in the same spot as the "Posts" link on the home page */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(9, 8, 4, .88); backdrop-filter: blur(8px); }
+.top__in { padding: 24px 28px; }
+.brand { display: inline-block; padding: 4px 2px; border-bottom: 1px solid transparent; font-weight: 700; font-size: 22px; color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--accent-2); }
 
 /* list pages */
 .intro-block { padding: 56px 0 24px; }
@@ -68,7 +65,7 @@ h1 { margin: 0 0 12px; font-size: clamp(26px, 4.5vw, 36px); line-height: 1.25; f
 .highlight .nf, .highlight .nb, .highlight .nc { color: #e0e0e0; }
 .highlight .o, .highlight .p { color: #9a9a9a; }
 
-.foot { padding: 28px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.foot { padding: 28px 0; font-size: 13px; color: var(--ink-2); }
 .foot .wrap { display: flex; justify-content: space-between; gap: 16px; }
 
 /* ---------- home: a single centered line ---------- */
