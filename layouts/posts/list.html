@@ -3,13 +3,13 @@
 <h1 class="sr-only">{{ .Title }}</h1>
 <ul class="tiles">
   {{ if .Pages }}
-    {{ range .Pages }}
-    <li><a class="tile" href="{{ .RelPermalink }}"><h2>{{ .Title }}</h2></a></li>
+    {{ range $i, $p := .Pages }}
+    <li><a class="tile" href="{{ $p.RelPermalink }}" style="{{ partial "tilevars.html" $i | safeCSS }}"><span class="shard s1"></span><span class="shard s2"></span><span class="shard s3"></span><h2>{{ $p.Title }}</h2></a></li>
     {{ end }}
   {{ else }}
     {{/* Placeholder tiles until there are real posts: 001 to 009, three rows of three. */}}
-    {{ range seq 1 9 }}
-    <li class="tile"><h2>{{ printf "%03d" . }}</h2></li>
+    {{ range $i, $n := seq 1 9 }}
+    <li><div class="tile" style="{{ partial "tilevars.html" $i | safeCSS }}"><span class="shard s1"></span><span class="shard s2"></span><span class="shard s3"></span><h2>{{ printf "%03d" $n }}</h2></div></li>
     {{ end }}
   {{ end }}
 </ul>
