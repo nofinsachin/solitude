@@ -1,14 +1,44 @@
 {{ define "mainclass" }}wide{{ end }}
 {{ define "main" }}
+{{/*
+  The grid is a fixed set of numbered slots (at least 9, always whole rows of 3).
+  A post whose file is named with a number goes to that slot: content/posts/001.md -> tile 001.
+  A post without a numeric name takes the first free slot, newest first, so nothing is left off the page.
+  Slots with no post show a placeholder.
+*/}}
+{{ $s := newScratch }}
+{{ $s.Set "max" 0 }}
+{{ $s.Set "loose" slice }}
+{{ $s.SetInMap "slot" "init" "" }}
+{{ range .Pages.ByDate.Reverse }}
+  {{ $base := .File.ContentBaseName }}
+  {{ $n := 0 }}
+  {{ if findRE `^[0-9]+$` $base }}{{ $n = int (strings.TrimLeft "0" $base | default "0") }}{{ end }}
+  {{ if gt $n 0 }}
+    {{ $s.SetInMap "slot" (printf "%d" $n) . }}
+    {{ if gt $n ($s.Get "max") }}{{ $s.Set "max" $n }}{{ end }}
+  {{ else }}
+    {{ $s.Add "loose" (slice .) }}
+  {{ end }}
+{{ end }}
+{{ $loose := $s.Get "loose" }}
+{{ $need := add ($s.Get "max") (len $loose) }}
+{{ if lt $need 9 }}{{ $need = 9 }}{{ end }}
+{{ $total := mul 3 (div (add $need 2) 3) }}
+{{ $s.Set "next" 0 }}
+
 <h1 class="sr-only">{{ .Title }}</h1>
 <ul class="tiles">
-  {{ if .Pages }}
-    {{ range $i, $p := .Pages }}
-    <li><a class="tile" href="{{ $p.RelPermalink }}" style="{{ partial "tilevars.html" $i | safeCSS }}"><span class="shard s1"></span><span class="shard s2"></span><span class="shard s3"></span><h2>{{ $p.Title }}</h2></a></li>
+  {{ range $n := seq 1 $total }}
+    {{ $i := sub $n 1 }}
+    {{ $p := index ($s.Get "slot") (printf "%d" $n) }}
+    {{ if and (not $p) (lt ($s.Get "next") (len $loose)) }}
+      {{ $p = index $loose ($s.Get "next") }}
+      {{ $s.Set "next" (add ($s.Get "next") 1) }}
     {{ end }}
-  {{ else }}
-    {{/* Placeholder tiles until there are real posts: 001 to 009, three rows of three. */}}
-    {{ range $i, $n := seq 1 9 }}
+    {{ if $p }}
+    <li><a class="tile" href="{{ $p.RelPermalink }}" style="{{ partial "tilevars.html" $i | safeCSS }}"><span class="shard s1"></span><span class="shard s2"></span><span class="shard s3"></span><span class="num">{{ printf "%03d" $n }}</span><h2>{{ $p.Title }}</h2></a></li>
+    {{ else }}
     <li><div class="tile" style="{{ partial "tilevars.html" $i | safeCSS }}"><span class="shard s1"></span><span class="shard s2"></span><span class="shard s3"></span><h2>{{ printf "%03d" $n }}</h2></div></li>
     {{ end }}
   {{ end }}

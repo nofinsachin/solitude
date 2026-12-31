@@ -62,6 +62,7 @@ h1 { margin: 0 0 12px; font-size: clamp(26px, 4.5vw, 36px); line-height: 1.25; f
 }
 .tile:hover { transform: translateY(-4px); --edge: linear-gradient(135deg, #bdbdbd, #4a4a4a 38%, #262626 68%, #7a7a7a); }
 .tile:hover::after { background-position: -30% 0; }
+.tile .num { position: absolute; z-index: 2; top: 22px; left: 26px; font-size: 13px; letter-spacing: .12em; color: var(--ink-2); }
 .tile h2 { position: relative; z-index: 2; margin: 0; font-size: 26px; font-weight: 700; line-height: 1.25; }
 
 .shard {                                         /* loose translucent pieces, top right */
