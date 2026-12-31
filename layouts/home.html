@@ -1,3 +1,18 @@
 {{ define "main" }}
+{{/* Decorative scene: ripples spreading on dark water, and faint mist. Values derive from the index, so builds are deterministic. */}}
+<div class="scene" aria-hidden="true">
+  <div class="mist mist--a"></div>
+  <div class="mist mist--b"></div>
+  {{ range $i := seq 0 8 }}
+  {{ $dur := add 11 (mod (mul $i 5) 6) }}
+  <div class="drop" style="--x:{{ add 6 (mod (mul $i 41) 86) }}%; --y:{{ add 12 (mod (mul $i 29) 76) }}%; --size:{{ add 26 (mod (mul $i 7) 22) }}vmin; --dur:{{ $dur }}s; --delay:{{ mod (mul $i 3) 9 }}s">
+    <i></i><i></i><i></i>
+  </div>
+  {{ end }}
+</div>
+
 <h1 class="landing" aria-label="Solitude">{{ range $i, $c := split "Solitude" "" }}<span aria-hidden="true" style="--i:{{ $i }}">{{ $c }}</span>{{ end }}</h1>
+
+<button id="sound" class="sound" type="button" aria-pressed="false" data-src="{{ "ocean.mp3" | relURL }}" hidden>sound: off</button>
+<script src="{{ "sound.js" | relURL }}" defer></script>
 {{ end }}

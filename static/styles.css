@@ -70,7 +70,44 @@ h1 { margin: 0 0 12px; font-size: clamp(26px, 4.5vw, 36px); line-height: 1.25; f
 
 /* ---------- home: a single centered line ---------- */
 .home { overflow: hidden; height: 100vh; }
-.home main { height: 100vh; display: grid; place-items: center; padding: 0 24px; }
+.home main { position: relative; height: 100vh; display: grid; place-items: center; padding: 0 24px; }
+
+/* water: ripples spread and fade; mist drifts. Greys only. */
+.scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: fade 4s ease-out both; }
+.mist {
+  position: absolute; width: 120vmax; height: 70vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0));
+  animation: mist 70s ease-in-out infinite alternate;
+}
+.mist--a { left: -40vmax; top: -30vmax; }
+.mist--b { right: -50vmax; bottom: -35vmax; animation-duration: 90s; animation-direction: alternate-reverse; }
+@keyframes mist { to { transform: translate3d(22vmax, 12vmax, 0); } }
+
+.drop { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.drop i {
+  position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2); width: var(--size); height: var(--size);
+  border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 50%; opacity: 0;
+  animation: ripple var(--dur) cubic-bezier(.2, .5, .3, 1) infinite;
+  animation-delay: calc(var(--delay) + var(--k, 0) * 1.4s);
+}
+.drop i:nth-child(2) { --k: 1; } .drop i:nth-child(3) { --k: 2; }
+/* squashed vertically so the rings read as lying on a surface */
+@keyframes ripple {
+  0%   { transform: scale(.02, .008); opacity: 0; }
+  10%  { opacity: .7; }
+  60%  { opacity: .3; }
+  100% { transform: scale(1, .36); opacity: 0; }
+}
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.landing { position: relative; z-index: 1; }
+.sound {
+  position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%);
+  padding: 6px 14px; font: inherit; font-size: 13px; color: var(--ink-2); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: color .3s, border-color .3s;
+}
+.sound:hover, .sound[aria-pressed="true"] { color: var(--ink); border-color: rgba(240, 240, 240, .45); }
+
 .landing {
   margin: 0; text-align: center; font-size: clamp(40px, 13vw, 160px); font-weight: 700; line-height: 1.1;
   letter-spacing: .02em;
@@ -87,6 +124,7 @@ h1 { margin: 0 0 12px; font-size: clamp(26px, 4.5vw, 36px); line-height: 1.25; f
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .landing, .landing span { animation: none; }
+  .landing, .landing span, .scene { animation: none; }
+  .drop, .mist { display: none; }
   .landing span { opacity: 1; }
 }
