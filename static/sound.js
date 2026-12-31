@@ -1,8 +1,8 @@
 // Optional ocean sound with occasional water drops. Off by default: browsers block audio until the visitor interacts.
 
 // One water drop: a sine tone that rises quickly in pitch and dies away, like a "bloop".
-// `dry` is where the tone goes; `wet` (optional) is a small echo that gives it some space.
-function plop(ctx, dry, wet, { freq = 700, pan = 0, level = 0.3 } = {}) {
+// A single tone, with no echo, so each drop is heard once.
+function plop(ctx, dest, { freq = 700, pan = 0, level = 0.3 } = {}) {
   const t = ctx.currentTime;
   const osc = ctx.createOscillator();
   const env = ctx.createGain();
@@ -20,8 +20,7 @@ function plop(ctx, dry, wet, { freq = 700, pan = 0, level = 0.3 } = {}) {
     env.connect(p);
     out = p;
   }
-  out.connect(dry);
-  if (wet) out.connect(wet);
+  out.connect(dest);
   osc.start(t);
   osc.stop(t + 0.5);
 }
@@ -34,28 +33,12 @@ window.solitudeSound = { plop };
   btn.hidden = false;
 
   const FADE_IN = 3, FADE_OUT = 1.5, LEVEL = 0.7;
-  let ctx, gain, room, source, buffer, on = false, busy = false, lastDrop = 0;
+  let ctx, gain, source, buffer, on = false, busy = false, lastDrop = 0;
 
   const render = () => {
     btn.textContent = on ? "sound: on" : "sound: off";
     btn.setAttribute("aria-pressed", String(on));
   };
-
-  // A soft, darkening echo so drops sound like they fall in a quiet, open space.
-  function makeRoom(ctx, out) {
-    const input = ctx.createGain();
-    const delay = ctx.createDelay(1);
-    const tone = ctx.createBiquadFilter();
-    const feedback = ctx.createGain();
-    const wet = ctx.createGain();
-    delay.delayTime.value = 0.23;
-    tone.type = "lowpass"; tone.frequency.value = 1800;
-    feedback.gain.value = 0.35;
-    wet.gain.value = 0.5;
-    input.connect(delay); delay.connect(tone); tone.connect(feedback); feedback.connect(delay);
-    tone.connect(wet); wet.connect(out);
-    return input;
-  }
 
   // Drops follow the ripples: when a ripple starts, sometimes make the matching sound.
   const DROP_CHANCE = 0.2, MIN_GAP = 2;         // seconds between drops at the very least
@@ -66,7 +49,7 @@ window.solitudeSound = { plop };
     const css = getComputedStyle(drop);
     const x = parseFloat(css.getPropertyValue("--x")) || 50;        // percent across the page
     const size = parseFloat(css.getPropertyValue("--size")) || 36;  // bigger ripple, lower tone
-    window.solitudeSound.plop(ctx, gain, room, {
+    window.solitudeSound.plop(ctx, gain, {
       freq: (900 - (size - 26) * 12) * (0.9 + Math.random() * 0.2),
       pan: Math.max(-0.8, Math.min(0.8, (x - 50) / 50)),
       level: 0.22 + Math.random() * 0.1,
@@ -84,7 +67,6 @@ window.solitudeSound = { plop };
       ctx = new AC();
       gain = ctx.createGain();
       gain.connect(ctx.destination);
-      room = makeRoom(ctx, gain);
     }
     if (!buffer) {
       const res = await fetch(btn.dataset.src);
