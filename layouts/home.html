@@ -11,10 +11,12 @@
   {{ end }}
 </div>
 
+<canvas class="orb" aria-hidden="true"></canvas>
 <h1 class="landing" aria-label="Solitude">{{ range $i, $c := split "Solitude" "" }}<span aria-hidden="true" style="--i:{{ $i }}">{{ $c }}</span>{{ end }}</h1>
 
 <a class="corner" href="{{ "posts/" | relURL }}">Posts</a>
 
 <button id="sound" class="sound" type="button" aria-pressed="false" data-src="{{ "ocean.mp3" | relURL }}" hidden>sound: off</button>
+<script src="{{ "orb.js" | relURL }}" defer></script>
 <script src="{{ "sound.js" | relURL }}" defer></script>
 {{ end }}
