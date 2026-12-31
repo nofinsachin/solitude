@@ -13,18 +13,20 @@
 <body{{ if .IsHome }} class="home"{{ end }}>
   <a class="skip" href="#main">Skip to content</a>
   {{ if not .IsHome }}
+  {{ $back := site.Home.RelPermalink }}
+  {{ if and .IsPage (eq .Section "posts") }}{{ $back = (site.GetPage "/posts").RelPermalink }}{{ end }}
   <header class="top">
     <div class="top__in">
-      <a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+      <a class="back-arrow" href="{{ $back }}" aria-label="Go back">&larr;</a>
     </div>
   </header>
   {{ end }}
-  <main id="main"{{ if not .IsHome }} class="wrap"{{ end }}>
+  <main id="main"{{ if not .IsHome }} class="{{ block "mainclass" . }}wrap{{ end }}"{{ end }}>
     {{ block "main" . }}{{ end }}
   </main>
   {{ if not .IsHome }}
   <footer class="foot">
-    <div class="wrap">
+    <div class="foot__in">
       <span>© {{ now.Year }} {{ site.Title }}</span>
     </div>
   </footer>
