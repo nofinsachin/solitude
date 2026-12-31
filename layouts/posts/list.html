@@ -1,0 +1,17 @@
+{{ define "main" }}
+<section class="intro-block">
+  <h1>{{ .Title }}</h1>
+  <p class="lead">{{ site.Params.description }}</p>
+</section>
+<ul class="posts">
+  {{ range .Pages }}
+  <li>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  </li>
+  {{ else }}
+  <li><p>Nothing here yet.</p></li>
+  {{ end }}
+</ul>
+{{ end }}

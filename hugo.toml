@@ -1,0 +1,14 @@
+baseURL = "https://nofinsachin.github.io/solitude/"
+locale = "en"
+disableKinds = ["taxonomy", "term"]
+title = "Solitude"
+
+[params]
+  description = "Alone but not lonely."
+
+[markup.highlight]
+  noClasses = false   # emit CSS classes; colors live in static/styles.css
+
+[outputs]
+  home = ["html"]
+  section = ["html", "rss"]
